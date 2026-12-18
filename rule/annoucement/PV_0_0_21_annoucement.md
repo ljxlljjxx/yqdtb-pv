@@ -156,7 +156,7 @@
 ---
 | 6        | 31       | result   |
 |:--------:|:--------:|:--------:|
-| Pending  | Pending  | Pending  |
+| Approved | Pending  | Pending  |
 ---
 $$
 2026年12月13日
