@@ -204,7 +204,7 @@ Date of rule writing: Dec. 13, 2026
    - 有下列两种情况之一的, 视作出错。
      1. 使用规则未规定的技能(Using undefined skills)。
      2. 使用未满足使用条件的技能(Using skills that do not meet the usage conditions)。
-   - 出错应当视为当回合使用滚木(0号技能), 且放弃游戏。
+   - 出错应当视为当回合使用什么也没出(0号技能), 且放弃游戏。
    > 放弃游戏: 即刻进入死亡状态。
 3. 地板(*floor*):
    - 也叫“场景”。
@@ -381,7 +381,7 @@ Date of rule writing: Dec. 13, 2026
 
 | Serial Number |        English name       |   Attributes   | Abbreviation |  Chinese name  |                     Alias                    |
 | ------------: | :-----------------------: | :------------: | :----------: | :------------: | :------------------------------------------: |
-|    <u>*0*</u> | <u>*not using skills*</u> | <u>*OS, 0*</u> | <u>*NUS*</u> | <u>*滚木*</u> | 什么也没出 |
+|    <u>*0*</u> | <u>*not using skills*</u> | <u>*OS, 0*</u> | <u>*NUS*</u> | <u>*什么也没出*</u> | 滚木 |
 |             1 |      break one's leg      |      AS, 1     |      BOG     |      打断双腿      | 注意看,这位玩家只是出了一个平平无奇的技能,就被它恶毒的对手活活打断了双腿,从此下身瘫痪 |
 |             2 |           power           |     IPS, 0     |       P      |       元气       |                      抛瓦                      |
 
@@ -453,7 +453,7 @@ Date of rule writing: Dec. 13, 2026
 
 ### 底层概念 Underlying Layer's Concepts
 
-1. 滚木(*Not Using Skills, **abbr. NUS***):
+1. 什么也没出(*Not Using Skills, **abbr. NUS***):
    - 其应当被视为0号技能(zeroth skill, $0^{th}$ skill)。不能被主动使用。
 2. 玩家:
    1. 底层上把地板视为玩家。
@@ -1649,7 +1649,7 @@ $$
 7. 玩家名的默认值为该玩家编号, 属纯数字字符串, 不受「不得为纯数字字符串」的限制。玩家显式指定的名字不得为纯数字字符串, 且不得为「地板」「场景」「floor」。
 ---
 命名:
-1. 滚木(*not using skills, **abbr. NUS***): 0号技能, 属性OS, 0。别称「什么也没出」。不能被主动使用。出错时, 视为当回合使用滚木, 且放弃游戏。
+1. 什么也没出(*not using skills, **abbr. NUS***): 0号技能, 属性OS, 0。别名「滚木」。不能被主动使用。出错时, 视为当回合使用什么也没出, 且放弃游戏。
 ---
 公告勘误:
 1. 下列公告的英文日期月份有误, 一律改按中文日期:
