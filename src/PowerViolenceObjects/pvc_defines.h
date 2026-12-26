@@ -2,6 +2,11 @@
 #define _PVC_DEFINES_H
 
 #define _CRT_SECURE_NO_WARNINGS
+#if defined(_MSC_VER) && !defined(__cplusplus)
+    #ifndef restrict
+        #define restrict __restrict
+    #endif
+#endif
 #include <stdint.h>
 #include <stdbool.h>
 #include <string.h>
