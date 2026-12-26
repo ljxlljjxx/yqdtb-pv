@@ -22,7 +22,7 @@ Date of rule writing: Dec. 20, 2026
 </div></font>
 
 <font size="3"><div style="text-align: right;">  
-文件大小: 139 KB
+文件大小: 142 KB
 
 </div></font>
 
@@ -218,6 +218,7 @@ Date of rule writing: Dec. 20, 2026
    - 可作为具有指向性的技能的目标。
    - 不可行动, 不具有攻击能力; 原则上不能使用技能。若因机制意外导致地板使用技能, 该技能有效, 仍按正常流程结算(此为对「不可行动」「原则上不能使用技能」的唯一例外)。
    - 死亡玩家视为地板: 在指向、效果与结算上按地板处理, 但仍保留自己的编号与名字, 组别不变, 不因视为地板而变为0号玩家。
+   - 对已死亡玩家使用技能时, 指向对象自动重定向为地板(0号玩家), 按对地使用技能处理, 效果正常结算(对地板的伤害与状态仍按本规则无效), 写入地板KHH的内容会在结算顺序的「清空」步骤被清除(刷掉)。
    - 地板(0号玩家)不计入幸存玩家, 不能成为获胜者; 若为组队制, 已死亡的队友仍随队伍计为获胜者。
 4. 玩家:
    1. 表面上看, 凡参与游戏拥有编号的均可视为玩家。狭义上讲, 玩家应该为人类。
@@ -311,7 +312,7 @@ Date of rule writing: Dec. 20, 2026
 - 死亡状态(概念, 不储存, 无编号):
    1. 若玩家命数 $\leq 0$, 则进入该状态。
    2. 进入该状态时, 之前的所有状态被**冻结**, 不丢失、不自动消失: 状态池与「常用变量优化」中的状态字段(召唤物编号、无敌回合数)保持原值, 不清空; 冻结的状态不参与「状态计时」, 不产生效果, 也不可被修改或解除。
-   3. 进入该状态的玩家视为地板(在指向、效果与结算上按地板处理), 原则上不能使用技能; 若因机制意外使用技能, 该技能有效, 仍按正常流程结算。其自身的数据不能被进行任何修改(除非增加新的玩家)。
+   3. 进入该状态的玩家视为地板(在指向、效果与结算上按地板处理), 原则上不能使用技能; 若因机制意外使用技能, 该技能有效, 仍按正常流程结算。其自身的数据不能被进行任何修改(除非增加新的玩家); 对已死亡玩家使用技能会自动重定向为对地使用技能。
    4. 进入该状态时, 清空所有玩家对该玩家的PPS(全部字节置0)。
    5. 已死亡玩家不进行回合数计数: 其一人信息与回合数不随回合推进而更新, 冻结在死亡时的状态。
    6. 地板(0号玩家)永远处于该状态。
@@ -410,6 +411,7 @@ Date of rule writing: Dec. 20, 2026
 - 0.0.1第4条「技能可以对地。但非范围性技能只能对自己。」废止。
 - NS(TON=0): 全部指向对象必须为0, 其效果只能作用于自己或全场(由技能规定), 不得以「对地」为由作用于地板。
 - SRS(TON=1): 第一指向对象为0合法; 但作用于地板的伤害与状态一律无效(地板不可被造成有效影响, 见「概念定义·地板」)。
+- 对已死亡玩家使用技能自动重定向为对地使用技能(指向对象改为地板), 按对地条款与地板处理, 效果正常结算; 写入地板KHH的内容会被刷掉。
 - 指向对象的填写不符合该技能TON的, 按「使用未满足使用条件的技能」处理, 视为出错。
 
 ---
@@ -730,25 +732,35 @@ Date of rule writing: Dec. 20, 2026
 
   类型提升表(行=左操作数, 列=右操作数; 类型名省略前缀 PV_):
 
-  | 左 \ 右 | num | pID | sID | nRounds | lRounds | 11p4 | 27p4 | 55p8 | 119p8 | power | lives | com64 | quaternion | s_quaternion | octonion | 447p64 | perfect |
+  | 左 \ 右 | num | pID | sID | nRounds | lRounds | 11p4 | 27p4 | 55p8 | 119p8 | com64 | lives | power | s_quaternion | quaternion | octonion | 447p64 | perfect |
   |:--|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
-  | **num** | num | pID | sID | nRounds | lRounds | 11p4 | 27p4 | 55p8 | 119p8 | power | lives | com64 | quaternion | s_quaternion | octonion | 447p64 | perfect |
-  | **pID** | pID | pID | sID | nRounds | lRounds | 11p4 | 27p4 | 55p8 | 119p8 | power | lives | com64 | quaternion | s_quaternion | octonion | 447p64 | perfect |
-  | **sID** | sID | sID | sID | nRounds | lRounds | 27p4 | 27p4 | 55p8 | 119p8 | power | lives | com64 | quaternion | s_quaternion | octonion | 447p64 | perfect |
-  | **nRounds** | nRounds | nRounds | nRounds | nRounds | lRounds | 55p8 | 55p8 | 55p8 | 119p8 | lives | lives | com64 | quaternion | s_quaternion | octonion | 447p64 | perfect |
-  | **lRounds** | lRounds | lRounds | lRounds | lRounds | lRounds | 119p8 | 119p8 | 119p8 | 119p8 | lives | lives | com64 | s_quaternion | s_quaternion | octonion | 447p64 | perfect |
-  | **11p4** | 11p4 | 11p4 | 27p4 | 55p8 | 119p8 | 11p4 | 27p4 | 55p8 | 119p8 | power | lives | com64 | quaternion | s_quaternion | octonion | 447p64 | perfect |
-  | **27p4** | 27p4 | 27p4 | 27p4 | 55p8 | 119p8 | 11p4 | 27p4 | 55p8 | 119p8 | power | lives | com64 | quaternion | s_quaternion | octonion | 447p64 | perfect |
-  | **55p8** | 55p8 | 55p8 | 55p8 | 55p8 | 119p8 | 11p4 | 27p4 | 55p8 | 119p8 | lives | lives | com64 | quaternion | s_quaternion | octonion | 447p64 | perfect |
-  | **119p8** | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | com64 | com64 | com64 | s_quaternion | s_quaternion | octonion | 447p64 | perfect |
-  | **power** | power | power | power | lives | lives | power | power | lives | com64 | power | lives | com64 | quaternion | s_quaternion | octonion | perfect | perfect |
-  | **lives** | lives | lives | lives | lives | lives | lives | lives | lives | com64 | lives | lives | com64 | quaternion | s_quaternion | octonion | perfect | perfect |
-  | **com64** | com64 | com64 | com64 | com64 | com64 | com64 | com64 | com64 | com64 | com64 | com64 | com64 | s_quaternion | s_quaternion | octonion | perfect | perfect |
-  | **quaternion** | quaternion | quaternion | quaternion | quaternion | s_quaternion | quaternion | quaternion | quaternion | s_quaternion | quaternion | quaternion | s_quaternion | quaternion | s_quaternion | octonion | perfect | perfect |
-  | **s_quaternion** | s_quaternion | s_quaternion | s_quaternion | s_quaternion | s_quaternion | s_quaternion | s_quaternion | s_quaternion | s_quaternion | s_quaternion | s_quaternion | s_quaternion | s_quaternion | s_quaternion | octonion | perfect | perfect |
+  | **num** | num | pID | sID | nRounds | lRounds | 11p4 | 27p4 | 55p8 | 119p8 | com64 | lives | power | s_quaternion | quaternion | octonion | 447p64 | perfect |
+  | **pID** | pID | pID | sID | nRounds | lRounds | 11p4 | 27p4 | 55p8 | 119p8 | com64 | lives | power | s_quaternion | quaternion | octonion | 447p64 | perfect |
+  | **sID** | sID | sID | sID | nRounds | lRounds | 27p4 | 27p4 | 55p8 | 119p8 | com64 | lives | power | s_quaternion | quaternion | octonion | 447p64 | perfect |
+  | **nRounds** | nRounds | nRounds | nRounds | nRounds | lRounds | 55p8 | 55p8 | 55p8 | 119p8 | lives | lives | power | s_quaternion | quaternion | octonion | 447p64 | perfect |
+  | **lRounds** | lRounds | lRounds | lRounds | lRounds | lRounds | 119p8 | 119p8 | 119p8 | 119p8 | lives | lives | power | quaternion | quaternion | octonion | 447p64 | perfect |
+  | **11p4** | 11p4 | 11p4 | 27p4 | 55p8 | 119p8 | 11p4 | 27p4 | 55p8 | 119p8 | com64 | lives | power | s_quaternion | quaternion | octonion | 447p64 | perfect |
+  | **27p4** | 27p4 | 27p4 | 27p4 | 55p8 | 119p8 | 27p4 | 27p4 | 55p8 | 119p8 | com64 | lives | power | s_quaternion | quaternion | octonion | 447p64 | perfect |
+  | **55p8** | 55p8 | 55p8 | 55p8 | 55p8 | 119p8 | 55p8 | 55p8 | 55p8 | 119p8 | lives | lives | power | s_quaternion | quaternion | octonion | 447p64 | perfect |
+  | **119p8** | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | power | power | power | quaternion | quaternion | octonion | 447p64 | perfect |
+  | **com64** | com64 | com64 | com64 | lives | lives | com64 | com64 | lives | power | com64 | lives | power | s_quaternion | quaternion | octonion | perfect | perfect |
+  | **lives** | lives | lives | lives | lives | lives | lives | lives | lives | power | lives | lives | power | s_quaternion | quaternion | octonion | perfect | perfect |
+  | **power** | power | power | power | power | power | power | power | power | power | power | power | power | quaternion | quaternion | octonion | perfect | perfect |
+  | **s_quaternion** | s_quaternion | s_quaternion | s_quaternion | s_quaternion | quaternion | s_quaternion | s_quaternion | s_quaternion | quaternion | s_quaternion | s_quaternion | quaternion | s_quaternion | quaternion | octonion | perfect | perfect |
+  | **quaternion** | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion | octonion | perfect | perfect |
   | **octonion** | octonion | octonion | octonion | octonion | octonion | octonion | octonion | octonion | octonion | octonion | octonion | octonion | octonion | octonion | octonion | perfect | perfect |
   | **447p64** | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | perfect | perfect | perfect | perfect | perfect | perfect | 447p64 | perfect |
   | **perfect** | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect |
+
+  有符号整数类型与各类型的提升(对称; 行=有符号整数, 列=另一操作数; 左操作数为既有类型时, 查该有符号整数所在行同一列即得同一结果):
+
+  | 左 \ 右 | num | pID | sID | nRounds | lRounds | 11p4 | 27p4 | 55p8 | 119p8 | com64 | lives | power | s_quaternion | quaternion | octonion | 447p64 | perfect | i8 | i16 | i32 | i64 | i128 |
+  |:--|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
+  | **i8** | i8 | i16 | i32 | i64 | i128 | 11p4 | 27p4 | 55p8 | 119p8 | com64 | lives | power | s_quaternion | quaternion | octonion | 447p64 | perfect | i8 | i16 | i32 | i64 | i128 |
+  | **i16** | i16 | i16 | i32 | i64 | i128 | 27p4 | 27p4 | 55p8 | 119p8 | com64 | lives | power | s_quaternion | quaternion | octonion | 447p64 | perfect | i16 | i16 | i32 | i64 | i128 |
+  | **i32** | i32 | i32 | i32 | i64 | i128 | 55p8 | 55p8 | 55p8 | 119p8 | lives | lives | power | s_quaternion | quaternion | octonion | 447p64 | perfect | i32 | i32 | i32 | i64 | i128 |
+  | **i64** | i64 | i64 | i64 | i64 | i128 | 119p8 | 119p8 | 119p8 | 119p8 | power | power | power | quaternion | quaternion | octonion | 447p64 | perfect | i64 | i64 | i64 | i64 | i128 |
+  | **i128** | i128 | i128 | i128 | i128 | i128 | 447p64 | 447p64 | 447p64 | 447p64 | perfect | perfect | perfect | perfect | perfect | perfect | 447p64 | perfect | i128 | i128 | i128 | i128 | i128 |
 
 - 二进制数据类型: ***PV_binary***
   - 占用空间: 视情况而定
@@ -1925,6 +1937,7 @@ $$
    1. 即0号玩家, 名字固定为 floor, 也叫「场景」。对其造成的伤害与附加的状态一律无效, 不产生伤害条目, 不参与对局判定; 可作为指向性技能的目标。技能文本指代地板时仍按文本确定对象(如对地板使用打断双腿, 被乘二的是0号玩家的元气数), 结果仅落在0号玩家自身数据上。
    1. 不可行动, 不具有攻击能力; 原则上不能使用技能, 若因机制意外使用则有效, 按正常流程结算。
    1. 死亡玩家视为地板, 仍保留自己的编号、名字与组别。
+   1. 对已死亡玩家使用技能时, 指向对象自动重定向为地板, 按对地使用技能处理, 效果正常结算(对地板的伤害与状态仍无效), 写入地板KHH的内容会在「清空」步骤被刷掉。
    1. 0号玩家不计入幸存玩家, 不能成为获胜者; 组队制下已死亡的队友仍随队伍计为获胜者。
 1. 获胜者:
    1. 组队制下场上幸存玩家均属同一队伍时, 该队全员为获胜者(含已死亡的队友)。
@@ -1987,6 +2000,7 @@ $$
 1. 废止0.0.1第4条「技能可以对地。但非范围性技能只能对自己」。
 1. NS(TON=0): 全部指向对象必须为0, 效果只能作用于自己或全场; 不得以「对地」为由作用于地板。
 1. SRS(TON=1): 第一指向对象为0合法; 作用于地板的伤害与状态一律无效。
+1. 对已死亡玩家使用技能自动重定向为对地使用技能, 按对地条款与地板处理, 效果正常结算; 地板KHH会被刷掉。
 1. 指向对象填写不符合该技能TON的, 视为出错。
 
 ---
@@ -2058,7 +2072,14 @@ $$
    - PV_i32: 4B, $[-2^{31},2^{31})$
    - PV_i64: 8B, $[-2^{63},2^{63})$
    - PV_i128: 16B, $[-2^{127},2^{127})$
-1. 数值类型提升: 不同类型参与同一计算时, 先按提升表提升为同一类型再计算; 提升表见正文「打腿版数据类型」。
+1. 数值类型提升: 不同类型参与同一计算时, 先提升为能无损容纳二者的最小类型再计算。
+   1. 相同类型 → 该类型; num 与任意类型 → 该类型。
+   1. 无符号整数(pID、sID、nRounds、lRounds)之间 → 较宽者; 有符号整数(i8、i16、i32、i64、i128)之间 → 较宽者。
+   1. 有符号与无符号整数 → 能容纳二者的最小有符号整数(如 i8+pID→i16, i8+sID→i32, i16+sID→i32, i32+nRounds→i64, i64+lRounds→i128, i128+lRounds→i128)。
+   1. 整数与定点数(11p4、27p4、55p8、119p8、447p64) → 能容纳二者的最小定点数: 有符号整数对应 i8→11p4、i16→27p4、i32→55p8、i64→119p8、i128→447p64, 再与另一定点数取较宽者(如 i16+11p4→27p4, i32+27p4→55p8, i64+55p8→119p8, i128+119p8→447p64)。
+   1. 与复数、四元数、八元数、完美类型运算 → 有符号整数按上款对应定点数参与既有提升表(如 i8+com64→com64, i32+com64→lives, i64+com64→power, i128+com64→perfect)。
+   1. 11p4、27p4、55p8 两两提升取较宽者(27p4×11p4→27p4, 55p8×11p4→55p8, 55p8×27p4→55p8), 左右操作数互换结果相同。
+   1. 完整提升表(含新类型)见正文「打腿版数据类型」。
 1. 常用变量优化(16B)字段类型:
    - 编号(1B)、组别(1B): PV_pID
    - 召唤物编号(2B)、上回合技能(2B)、上上回合技能(2B): PV_sID

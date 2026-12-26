@@ -126,6 +126,11 @@ class TestPv_num(unittest.TestCase):
         self.assertEqual(get_type('PV_num'), PV_num)
 
 
+    def test_typetype_type_symmetry(self):
+        for i in range(17):
+            for j in range(17):
+                self.assertEqual(typetype_type(i, j), typetype_type(j, i))
+
 
 if __name__ == '__main__':
     unittest.main()

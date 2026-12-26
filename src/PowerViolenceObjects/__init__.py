@@ -9,11 +9,11 @@ PowerViolenceObjects:
 |   |_ PV_27p4
 |   |_ PV_55p8
 |   |_ PV_119p8
-|   |_ PV_power
-|   |_ PV_lives
 |   |_ PV_com64
-|   |_ PV_quaternion
+|   |_ PV_lives
+|   |_ PV_power
 |   |_ PV_s_quaternion
+|   |_ PV_quaternion
 |   |_ PV_octonion
 |   |_ PV_447p64
 |   |_ PV_perfect
