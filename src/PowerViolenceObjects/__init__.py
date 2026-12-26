@@ -30,7 +30,7 @@ PowerViolenceObjects:
 |_  PV_struct
 """
 
-__version__ = "3.1.350"
+__version__ = "3.1.351"
 
 from typing import Any, Union
 from .pv_str import PV_str  # type: ignore
