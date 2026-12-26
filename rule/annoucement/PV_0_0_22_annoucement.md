@@ -112,7 +112,7 @@
    1. 一条伤害至多被一个防御效果抵消; 同时可被「无敌」与「防」覆盖时取「无敌」; 被多个同类防御覆盖时效果相同(均为完全抵消), 不区分归属。抵消后该条伤害归0, 不溢出、不转移。
       > 「防」「无敌」均为完全抵消, 第二防御不产生数值作用; 「不同抵法分开计算」指各伤害条目的抵法互不合并。
    1. 未抵消的伤害全额计入命数, 不作上限截断。
-   1. 若B一回合本应受到$n$的伤害, 其中$m$的伤害来自A, 经抵命后B实际受到$x$的伤害, 则记A对B造成$xm/n$的伤害($n=0$时记0)。
+   1. 若B一回合本应受到$n$的伤害, 其中$m$的伤害来自A, 经抵命后B实际受到$x$的伤害, 则记A对B造成$xm/n$的伤害($n=0$时记0); 该伤害同时累加计入A对B的PPS伤害累计字段。
    1. 组队模式: 同组玩家之间的伤害在伤害合并阶段剔除, 视为未造成, 不计入后续判定。
 1. 防御技能: 须明确可防的伤害类型及是否可防非伤害效果, 未声明者不可防; 仅覆盖他人对自己的攻击, 不设保护他人的类别。
 
@@ -154,17 +154,45 @@
    1. 整数与定点数(11p4、27p4、55p8、119p8、447p64) → 能容纳二者的最小定点数: 有符号整数对应 i8→11p4、i16→27p4、i32→55p8、i64→119p8、i128→447p64, 再与另一定点数取较宽者(如 i16+11p4→27p4, i32+27p4→55p8, i64+55p8→119p8, i128+119p8→447p64)。
    1. 与复数、四元数、八元数、完美类型运算 → 有符号整数按上款对应定点数参与既有提升表(如 i8+com64→com64, i32+com64→lives, i64+com64→power, i128+com64→perfect)。
    1. 11p4、27p4、55p8 两两提升取较宽者(27p4×11p4→27p4, 55p8×11p4→55p8, 55p8×27p4→55p8), 左右操作数互换结果相同。
-   1. 完整提升表(含新类型)见正文「打腿版数据类型」。
+   1. 完整提升表(含新类型)见本节末表。
 1. 常用变量优化(16B)字段类型:
    - 编号(1B)、组别(1B): PV_pID
    - 召唤物编号(2B)、上回合技能(2B)、上上回合技能(2B): PV_sID
    - 回合数(4B): PV_nRounds(相对偏移, 取值恒在$[0,255]$)
    - 无敌回合数(包括当回合)(4B): PV_nRounds(处于无敌状态当且仅当$>0$, 上限$2^{32}-1$)
 
+类型提升表(行=左操作数, 列=右操作数; 类型名省略前缀 PV_; 行列均按类型编号升序, num 编号为0, 每向右或向下一格编号+1):
+
+| 左 \ 右 | num | pID | sID | nRounds | lRounds | i8 | i16 | i32 | i64 | i128 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
+|:--|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
+| **num** | num | pID | sID | nRounds | lRounds | i8 | i16 | i32 | i64 | i128 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
+| **pID** | pID | pID | sID | nRounds | lRounds | i16 | i16 | i32 | i64 | i128 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
+| **sID** | sID | sID | sID | nRounds | lRounds | i32 | i32 | i32 | i64 | i128 | 27p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
+| **nRounds** | nRounds | nRounds | nRounds | nRounds | lRounds | i64 | i64 | i64 | i64 | i128 | 55p8 | 55p8 | 55p8 | 119p8 | 447p64 | lives | lives | power | s_quaternion | quaternion | octonion | perfect |
+| **lRounds** | lRounds | lRounds | lRounds | lRounds | lRounds | i128 | i128 | i128 | i128 | i128 | 119p8 | 119p8 | 119p8 | 119p8 | 447p64 | lives | lives | power | quaternion | quaternion | octonion | perfect |
+| **i8** | i8 | i16 | i32 | i64 | i128 | i8 | i16 | i32 | i64 | i128 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
+| **i16** | i16 | i16 | i32 | i64 | i128 | i16 | i16 | i32 | i64 | i128 | 27p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
+| **i32** | i32 | i32 | i32 | i64 | i128 | i32 | i32 | i32 | i64 | i128 | 55p8 | 55p8 | 55p8 | 119p8 | 447p64 | lives | lives | power | s_quaternion | quaternion | octonion | perfect |
+| **i64** | i64 | i64 | i64 | i64 | i128 | i64 | i64 | i64 | i64 | i128 | 119p8 | 119p8 | 119p8 | 119p8 | 447p64 | power | power | power | quaternion | quaternion | octonion | perfect |
+| **i128** | i128 | i128 | i128 | i128 | i128 | i128 | i128 | i128 | i128 | i128 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | perfect | perfect | perfect | perfect | perfect | perfect | perfect |
+| **11p4** | 11p4 | 11p4 | 27p4 | 55p8 | 119p8 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
+| **27p4** | 27p4 | 27p4 | 27p4 | 55p8 | 119p8 | 27p4 | 27p4 | 55p8 | 119p8 | 447p64 | 27p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
+| **55p8** | 55p8 | 55p8 | 55p8 | 55p8 | 119p8 | 55p8 | 55p8 | 55p8 | 119p8 | 447p64 | 55p8 | 55p8 | 55p8 | 119p8 | 447p64 | lives | lives | power | s_quaternion | quaternion | octonion | perfect |
+| **119p8** | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 447p64 | 119p8 | 119p8 | 119p8 | 119p8 | 447p64 | power | power | power | quaternion | quaternion | octonion | perfect |
+| **447p64** | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | perfect | perfect | perfect | perfect | perfect | perfect | perfect |
+| **com64** | com64 | com64 | com64 | lives | lives | com64 | com64 | lives | power | perfect | com64 | com64 | lives | power | perfect | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
+| **lives** | lives | lives | lives | lives | lives | lives | lives | lives | power | perfect | lives | lives | lives | power | perfect | lives | lives | power | s_quaternion | quaternion | octonion | perfect |
+| **power** | power | power | power | power | power | power | power | power | power | perfect | power | power | power | power | perfect | power | power | power | quaternion | quaternion | octonion | perfect |
+| **s_quaternion** | s_quaternion | s_quaternion | s_quaternion | s_quaternion | quaternion | s_quaternion | s_quaternion | s_quaternion | quaternion | perfect | s_quaternion | s_quaternion | s_quaternion | quaternion | perfect | s_quaternion | s_quaternion | quaternion | s_quaternion | quaternion | octonion | perfect |
+| **quaternion** | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion | perfect | quaternion | quaternion | quaternion | quaternion | perfect | quaternion | quaternion | quaternion | quaternion | quaternion | octonion | perfect |
+| **octonion** | octonion | octonion | octonion | octonion | octonion | octonion | octonion | octonion | octonion | perfect | octonion | octonion | octonion | octonion | perfect | octonion | octonion | octonion | octonion | octonion | octonion | perfect |
+| **perfect** | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect |
+
 ---
 
 可查询范围与PPS:
 1. 每位玩家的一人信息只保留最近256回合(含当回合), 更早的视为不存在(即0.0.8「不保存256回合及之前的玩家信息」)。
+1. 每份PPS(2KiB)的前16B(偏移0~15)固定记录PPS持有者对其对象累计造成的伤害总量, 类型PV_lives(16B), 初始为0; 每次「记功」判定持有者对其对象造成伤害时, 将该次伤害值累加计入(累加超限按超限规则清零); 该字段由规则维护, 不属于技能写入的内容; 该份PPS被整份清空时随之一并清零。
 1. 可查询范围 = 所有玩家最近256回合的一人信息与PPS + 本回合全部玩家已公开的「使用技能」记录。
 1. 技能使用条件可读所有玩家最近256回合的一人信息与PPS。
 1. 技能效果可按技能规定修改一人信息(含他人的)、写PPS(含他人的); 改变他人命数须按「伤害与防御」的两种方式之一, 由技能规定; 元气数、命数上限等数值及状态按技能规定与流程对应阶段结算。

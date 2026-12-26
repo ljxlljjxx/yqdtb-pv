@@ -53,7 +53,7 @@ class TestPv_55p8(unittest.TestCase):
     def test_typename(self):
         a: PV_55p8 = PV_55p8()
         self.assertEqual(type_str(a), 'PV_55p8')
-        self.assertEqual(type_int(a), 7)
+        self.assertEqual(type_int(a), 12)
 
     def test__value(self):
         a: PV_55p8 = PV_55p8()
@@ -146,7 +146,7 @@ class TestPv_55p8(unittest.TestCase):
         self.assertTrue(issubclass(PV_55p8, PV_num))
 
     def test_class_id(self):
-        self.assertEqual(get_type(7), PV_55p8)
+        self.assertEqual(get_type(12), PV_55p8)
         self.assertEqual(get_type('PV_55p8'), PV_55p8)
 
 

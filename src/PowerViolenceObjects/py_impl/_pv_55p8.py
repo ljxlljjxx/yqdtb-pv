@@ -1,8 +1,14 @@
 from typing import Union
-from ._pv_num import PV_num, get_type_id, overflow, register_type
+from ._pv_num import (
+    PV_num, get_type_id, overflow, register_type,
+    PVO_NUM, PVI_PID, PVI_SID, PVI_NRS, PVI_LRS,
+    PVI_I8, PVI_I16, PVI_I32, PVI_I64, PVI_I128,
+    PVF_11P, PVF_27P, PVF_55P, PVF_119, PVF_447,
+    PVC_64C, PVC_128, PVC_256, PVH_SRT, PVH_NOR, PVO_NOR, PVO_PFT,
+)
 
 class PV_55p8(PV_num):
-    _type_id = 7  # const
+    _type_id = PVF_55P  # const
 
     max_int = 9223372036854775807     # const
     min_int = -9223372036854775808    # const
@@ -16,39 +22,49 @@ class PV_55p8(PV_num):
             self._value = int(value * 256)
         elif isinstance(value, PV_num):
             tp: int = get_type_id(value)
-            if tp == 0:  # PVO_NUM
+            if tp == PVO_NUM:
                 self._value = 0
-            elif tp == 1:  # PVI_PID    # pragma: no cover
+            elif tp == PVI_PID:  # pragma: no cover
                 raise NotImplementedError
-            elif tp == 2:  # PVI_SID    # pragma: no cover
+            elif tp == PVI_SID:  # pragma: no cover
                 raise NotImplementedError
-            elif tp == 3:  # PVI_NRS    # pragma: no cover
+            elif tp == PVI_NRS:  # pragma: no cover
                 raise NotImplementedError
-            elif tp == 4:  # PVI_LRS    # pragma: no cover
+            elif tp == PVI_LRS:  # pragma: no cover
                 raise NotImplementedError
-            elif tp == 5:  # PVF_11P    # pragma: no cover
+            elif tp == PVI_I8:  # pragma: no cover
                 raise NotImplementedError
-            elif tp == 6:  # PVF_27P    # pragma: no cover
+            elif tp == PVI_I16:  # pragma: no cover
                 raise NotImplementedError
-            elif tp == 7:  # PVF_55P
+            elif tp == PVI_I32:  # pragma: no cover
+                raise NotImplementedError
+            elif tp == PVI_I64:  # pragma: no cover
+                raise NotImplementedError
+            elif tp == PVI_I128:  # pragma: no cover
+                raise NotImplementedError
+            elif tp == PVF_11P:  # pragma: no cover
+                raise NotImplementedError
+            elif tp == PVF_27P:  # pragma: no cover
+                raise NotImplementedError
+            elif tp == PVF_55P:
                 self._value = value._value
-            elif tp == 8:  # PVF_119
+            elif tp == PVF_119:
                 self._value = value._value
-            elif tp == 9:  # PVC_64C    # pragma: no cover
+            elif tp == PVF_447:  # pragma: no cover
                 raise NotImplementedError
-            elif tp == 10:  # PVC_128   # pragma: no cover
+            elif tp == PVC_64C:  # pragma: no cover
                 raise NotImplementedError
-            elif tp == 11:  # PVC_256   # pragma: no cover
+            elif tp == PVC_128:  # pragma: no cover
                 raise NotImplementedError
-            elif tp == 12:  # PVH_SRT   # pragma: no cover
+            elif tp == PVC_256:  # pragma: no cover
                 raise NotImplementedError
-            elif tp == 13:  # PVH_NOR   # pragma: no cover
+            elif tp == PVH_SRT:  # pragma: no cover
                 raise NotImplementedError
-            elif tp == 14:  # PVO_NOR   # pragma: no cover
+            elif tp == PVH_NOR:  # pragma: no cover
                 raise NotImplementedError
-            elif tp == 15:  # PVF_447   # pragma: no cover
+            elif tp == PVO_NOR:  # pragma: no cover
                 raise NotImplementedError
-            elif tp == 16:  # PVO_PFT   # pragma: no cover
+            elif tp == PVO_PFT:  # pragma: no cover
                 raise NotImplementedError
         else:
             raise TypeError('value must be a float or PV_num instance')

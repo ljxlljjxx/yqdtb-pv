@@ -17,17 +17,22 @@ typedef struct {
 #define PVI_SID PVC_I_SID
 #define PVI_NRS PVC_I_NRS
 #define PVI_LRS PVC_I_LRS
+#define PVI_I8 PVC_I_I8
+#define PVI_I16 PVC_I_I16
+#define PVI_I32 PVC_I_I32
+#define PVI_I64 PVC_I_I64
+#define PVI_I128 PVC_I_I128
 #define PVF_11P PVC_F_11P
 #define PVF_27P PVC_F_27P
 #define PVF_55P PVC_F_55P
 #define PVF_119 PVC_F_119
+#define PVF_447 PVC_F_447
 #define PVC_64C PVC_C_64C
 #define PVC_128 PVC_C_128
 #define PVC_256 PVC_C_256
 #define PVH_SRT PVC_H_SRT
 #define PVH_NOR PVC_H_NOR
 #define PVO_NOR PVC_O_NOR
-#define PVF_447 PVC_F_447
 #define PVO_PFT PVC_O_PFT
 
 #define PVC_POW PVC_C_POW

@@ -127,9 +127,25 @@ class TestPv_num(unittest.TestCase):
 
 
     def test_typetype_type_symmetry(self):
-        for i in range(17):
-            for j in range(17):
+        for i in range(22):
+            for j in range(22):
                 self.assertEqual(typetype_type(i, j), typetype_type(j, i))
+
+    def test_signed_integer_types(self):
+        self.assertEqual(typestr_int('PV_i8'), 5)
+        self.assertEqual(typestr_int('PV_i128'), 9)
+        self.assertEqual(typeint_str(5), 'PV_i8')
+        self.assertEqual(typeint_str(21), 'PV_perfect')
+        self.assertEqual(typestr_int('PV_447p64'), 14)
+        self.assertEqual(typestr_int('PV_com64'), 15)
+        self.assertEqual(typetype_type(typestr_int('PV_i8'), typestr_int('PV_pID')), typestr_int('PV_i16'))
+        self.assertEqual(typetype_type(typestr_int('PV_i16'), typestr_int('PV_sID')), typestr_int('PV_i32'))
+        self.assertEqual(typetype_type(typestr_int('PV_i32'), typestr_int('PV_nRounds')), typestr_int('PV_i64'))
+        self.assertEqual(typetype_type(typestr_int('PV_i64'), typestr_int('PV_lRounds')), typestr_int('PV_i128'))
+        self.assertEqual(typetype_type(typestr_int('PV_i16'), typestr_int('PV_11p4')), typestr_int('PV_27p4'))
+        self.assertEqual(typetype_type(typestr_int('PV_i32'), typestr_int('PV_com64')), typestr_int('PV_lives'))
+        self.assertEqual(typetype_type(typestr_int('PV_i64'), typestr_int('PV_com64')), typestr_int('PV_power'))
+        self.assertEqual(typetype_type(typestr_int('PV_i128'), typestr_int('PV_com64')), typestr_int('PV_perfect'))
 
 
 if __name__ == '__main__':

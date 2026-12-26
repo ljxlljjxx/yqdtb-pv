@@ -5,6 +5,11 @@ PowerViolenceObjects:
 |   |_ PV_sID
 |   |_ PV_nRounds
 |   |_ PV_lRounds
+|   |_ PV_i8
+|   |_ PV_i16
+|   |_ PV_i32
+|   |_ PV_i64
+|   |_ PV_i128
 |   |_ PV_11p4
 |   |_ PV_27p4
 |   |_ PV_55p8
