@@ -30,7 +30,7 @@ PowerViolenceObjects:
 |_  PV_struct
 """
 
-__version__ = "3.1.349"
+__version__ = "3.1.350"
 
 from typing import Any, Union
 from .pv_str import PV_str  # type: ignore
@@ -40,9 +40,15 @@ try:
     from .pv_num import PV_num, get_type, typestr_int, typeint_str, type_int, type_str, typetype_type, overflow  # type: ignore
     from .pv_55p8 import PV_55p8  # type: ignore
     from .pv_119p8 import PV_119p8  # type: ignore
+    from .pv_i8 import PV_i8  # type: ignore
+    from .pv_i16 import PV_i16  # type: ignore
+    from .pv_i32 import PV_i32  # type: ignore
+    from .pv_i64 import PV_i64  # type: ignore
+    from .pv_i128 import PV_i128  # type: ignore
 except (ModuleNotFoundError, ImportError):  # pragma: no cover
     from .py_impl import PV_num, get_type, typestr_int, typeint_str, type_int, type_str, typetype_type, overflow
     from .py_impl import PV_55p8, PV_119p8
+    from .py_impl import PV_i8, PV_i16, PV_i32, PV_i64, PV_i128
 
 from . import py_impl
 
@@ -59,6 +65,11 @@ __all__ = [
     'PV_num', 'get_type', 'typestr_int', 'typeint_str', 'type_int', 'type_str', 'typetype_type', 'overflow',
     'PV_55p8',
     'PV_119p8',
+    'PV_i8',
+    'PV_i16',
+    'PV_i32',
+    'PV_i64',
+    'PV_i128',
     'PV_binary',
 
     'py_impl'

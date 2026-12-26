@@ -1,0 +1,196 @@
+import unittest
+from random import randint
+from PowerViolenceObjects.py_impl import *
+
+class TestPv_i32(unittest.TestCase):
+    def test_classvalue(self):
+        self.assertEqual(PV_i32.max_int, 2147483647)
+        self.assertEqual(PV_i32.min_int, -2147483648)
+        self.assertEqual(PV_i32.step_int, 1)
+        self.assertEqual(PV_i32.max_float, float(PV_i32.max_int))
+        self.assertEqual(PV_i32.min_float, float(PV_i32.min_int))
+        self.assertEqual(PV_i32.step_float, 1.0)
+
+    def test_init_with_float(self):
+        a: PV_i32 = PV_i32()
+        self.assertEqual(a._value, 0)
+
+        a: PV_i32 = PV_i32(10.0)
+        self.assertEqual(a._value, 10)
+
+        a: PV_i32 = PV_i32(-10.0)
+        self.assertEqual(a._value, -10)
+
+        a: PV_i32 = PV_i32(10.55)
+        self.assertEqual(a._value, 10)
+
+        a: PV_i32 = PV_i32(-10.55)
+        self.assertEqual(a._value, -10)
+
+        a: PV_i32 = PV_i32(2147483648.0)
+        self.assertEqual(a._value, 0)
+
+        with self.assertRaises(OverflowError):
+            overflow.func = True
+            a: PV_i32 = PV_i32(2147483648.0)
+            overflow.func = False
+        overflow.func = False
+
+        with self.assertRaises(TypeError):
+            a: PV_i32 = PV_i32(10)
+
+    def test_init_with_PV_num(self):
+        a = PV_num()
+        b: PV_i32 = PV_i32(a)
+        self.assertEqual(b._value, 0)
+
+        b = PV_i32(-10.0)
+        c: PV_i32 = PV_i32(b)
+        self.assertEqual(c._value, -10)
+
+        with self.assertRaises(OverflowError):
+            overflow.func = True
+            PV_i32(2147483648.0)
+            overflow.func = False
+        overflow.func = False
+
+    def test_typename(self):
+        a: PV_i32 = PV_i32()
+        self.assertEqual(type_str(a), 'PV_i32')
+        self.assertEqual(type_int(a), 7)
+
+    def test__value(self):
+        a: PV_i32 = PV_i32()
+        a._value = 10
+        self.assertEqual(a._value, 10)
+
+        with self.assertRaises(AttributeError):
+            del a._value
+
+        with self.assertRaises(TypeError):
+            a._value = 10.0
+
+        with self.assertRaises(TypeError):
+            a._value = '10'
+
+        with self.assertRaises(OverflowError):
+            overflow.func = True
+            a._value = 10 ** 100
+            overflow.func = False
+        overflow.func = False
+
+    def test_cmp(self):
+        a: PV_i32 = PV_i32()
+        b: PV_i32 = PV_i32()
+        a._value, b._value = 10, 20
+        self.assertTrue(a < b)
+        self.assertFalse(a > b)
+        self.assertFalse(a == b)
+        self.assertTrue(a != b)
+        self.assertTrue(a <= b)
+        self.assertFalse(a >= b)
+
+        a._value, b._value = 10, 10
+        self.assertFalse(a < b)
+        self.assertFalse(a > b)
+        self.assertTrue(a == b)
+        self.assertFalse(a != b)
+        self.assertTrue(a <= b)
+        self.assertTrue(a >= b)
+
+        with self.assertRaises(TypeError):
+            a < '1'
+
+        with self.assertRaises(TypeError):
+            a > PV_num()
+
+    def test_hash(self):
+        a = PV_i32()
+        for i in range(100):
+            a._value = randint(-1000, 1000)
+            self.assertEqual(hash(a), a._value if a._value != -1 else -2)
+
+    def test_str(self):
+        a = PV_i32()
+        a._value = 10
+        self.assertEqual(str(a), '10')
+        a._value = -10
+        self.assertEqual(str(a), '-10')
+        a._value = -2147483648
+        self.assertEqual(str(a), '-2147483648')
+        a._value = 2147483647
+        self.assertEqual(str(a), '2147483647')
+
+    def test_repr(self):
+        a = PV_i32()
+        a._value = 10
+        self.assertRegex(repr(a), '<PV_i32 object at .*>: _value = 10')
+        a._value = -10
+        self.assertRegex(repr(a), '<PV_i32 object at .*>: _value = -10')
+
+    def test_issubclass(self):
+        self.assertTrue(issubclass(PV_i32, PV_num))
+
+    def test_class_id(self):
+        self.assertEqual(get_type(7), PV_i32)
+        self.assertEqual(get_type('PV_i32'), PV_i32)
+
+    def test_mixed(self):
+        a = PV_i32(1.0); b = PV_i64(2.0)
+        c = a + b
+        self.assertIsInstance(c, PV_i64)
+        self.assertEqual(c._value, 3)
+
+        c = PV_i32(1.0) + PV_55p8(0.5)
+        self.assertIsInstance(c, PV_55p8)
+        self.assertEqual(c._value, 384)
+
+        c = PV_i32(1.0) + PV_119p8(0.5)
+        self.assertIsInstance(c, PV_119p8)
+        self.assertEqual(c._value, 384)
+
+        self.assertEqual(PV_i64(PV_i32(-5.0))._value, -5)
+        self.assertEqual(PV_i32(PV_i64(2147483648.0))._value, 0)
+        self.assertEqual(PV_i32(PV_55p8(-10.5))._value, -10)
+        self.assertEqual(PV_55p8(PV_i32(-10.0))._value, -2560)
+        self.assertEqual(PV_119p8(PV_i32(-10.0))._value, -2560)
+
+class TestPv_i32_as_number(unittest.TestCase):
+    def test_add(self):
+        overflow.func = True
+
+        a: PV_i32 = PV_i32()
+        b: PV_i32 = PV_i32(1.0)
+        c: PV_i32 = a + b
+        self.assertEqual(c._value, 1)
+
+        overflow.func = False
+        a = PV_i32(); a._value = -2147483648
+        b = PV_i32(-1.0)
+        c = a + b
+        self.assertEqual(c._value, 0)
+
+        for _ in range(100):
+            a._value = randint(-2147483648, 2147483647)
+            b._value = randint(-2147483648, 2147483647)
+            trueans = a._value + b._value
+            if trueans > PV_i32.max_int or trueans < PV_i32.min_int:
+                trueans = 0
+            c = a + b
+            self.assertEqual(c._value, trueans)
+
+        d: PV_num = PV_num()
+        with self.assertRaises(TypeError):
+            a + d
+
+    def test_bool(self):
+        a = PV_i32()
+        self.assertFalse(a)
+        a = PV_i32(10.0)
+        self.assertTrue(a)
+        a = PV_i32(-10.0)
+        self.assertTrue(a)
+
+
+if __name__ == '__main__':
+    unittest.main()

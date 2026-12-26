@@ -588,7 +588,7 @@ Date of rule writing: Dec. 20, 2026
 
 ### 打腿版一人信息储存方式(**KHH**) Storage Method
 
-1. 每位玩家每回合有1KiB空间储存信息。打腿版不保存256回合及之前的玩家信息。
+1. 每位玩家每回合有1KiB空间储存信息。每位玩家的一人信息只保留最近256回合(含当回合), 更早的回合信息视为不存在(0.0.8「不保存256回合及之前的玩家信息」即为此意)。
 2. 已死亡玩家不进行回合数计数: 其一人信息与回合数不随回合推进而更新, 冻结在死亡时的状态。
 3. 具体储存方式:
    1. player:
@@ -648,14 +648,13 @@ Date of rule writing: Dec. 20, 2026
 1. 每位玩家对每位玩家会有2KiB的空间储存信息, 请妥善利用。具体储存方式为底层实现。
 2. 每份PPS(2KiB)的前16B(偏移0~15)固定记录PPS持有者对其对象累计造成的伤害总量, 类型PV_lives(16B), 初始为0; 每次「记功」判定持有者对其对象造成伤害时, 将该次伤害值累加计入(累加超限按超限规则清零); 该字段由规则维护, 不属于技能写入的内容; 该份PPS被整份清空时随之一并清零。
 3. 可查询范围与 PPS:
-   1. 每位玩家的一人信息只保留最近256回合(含当回合), 更早的回合信息视为不存在。0.0.8「不保存256回合及之前的玩家信息」即为此意。
-   2. 可查询范围 = 所有玩家最近256回合的一人信息与PPS + 本回合全部玩家已公开的「使用技能」记录。
-   3. 技能使用条件可读所有玩家最近256回合的一人信息与PPS。
-   4. 技能效果可按技能规定写PPS, 包括他人的PPS。
-   5. 对他人命数的改变(扣命或加命)可以伤害条目表示(按「攻击结算→伤害合并→抵命→扣命落账」流程结算), 也可以通过修改他人一人信息实现; 具体方式由技能规定。
-   6. 技能效果可按技能规定修改一人信息(包括他人的一人信息); 元气数、命数上限等数值及状态按技能规定与判断流程对应阶段结算(如打断双腿使被执行者元气数乘二)。
-   7. 在「扣命落账」后清空所有玩家对已死亡玩家的PPS; 玩家进入死亡状态时亦清空所有玩家对其PPS。
-   8. 由此, 0.0.8「出错判定不能依靠256回合及之前的状态或技能」自动成立。
+   1. 可查询范围 = 所有玩家最近256回合的一人信息(窗口见KHH)与PPS + 本回合全部玩家已公开的「使用技能」记录。
+   2. 技能使用条件可读所有玩家最近256回合的一人信息与PPS。
+   3. 技能效果可按技能规定写PPS, 包括他人的PPS。
+   4. 对他人命数的改变(扣命或加命)可以伤害条目表示(按「攻击结算→伤害合并→抵命→扣命落账」流程结算), 也可以通过修改他人一人信息实现; 具体方式由技能规定。
+   5. 技能效果可按技能规定修改一人信息(包括他人的一人信息); 元气数、命数上限等数值及状态按技能规定与判断流程对应阶段结算(如打断双腿使被执行者元气数乘二)。
+   6. 在「扣命落账」后清空所有玩家对已死亡玩家的PPS; 玩家进入死亡状态时亦清空所有玩家对其PPS。
+   7. 由此, 0.0.8「出错判定不能依靠256回合及之前的状态或技能」自动成立。
 
 ---
 
@@ -733,32 +732,82 @@ Date of rule writing: Dec. 20, 2026
 
   各数值类型编号(自0起): num(0)、pID(1)、sID(2)、nRounds(3)、lRounds(4)、i8(5)、i16(6)、i32(7)、i64(8)、i128(9)、11p4(10)、27p4(11)、55p8(12)、119p8(13)、447p64(14)、com64(15)、lives(16)、power(17)、s_quaternion(18)、quaternion(19)、octonion(20)、perfect(21)。
 
-  类型提升表(行=左操作数, 列=右操作数; 类型名省略前缀 PV_; 行列均按类型编号升序):
+  类型提升表(行=左操作数, 列=右操作数; 类型名省略前缀 PV_; 行列均按类型编号升序; 因表过宽, 按列分为三部分, 每部分行与行标签相同):
 
-  | 左 \ 右 | num | pID | sID | nRounds | lRounds | i8 | i16 | i32 | i64 | i128 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
-  |:--|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
-  | **num** | num | pID | sID | nRounds | lRounds | i8 | i16 | i32 | i64 | i128 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
-  | **pID** | pID | pID | sID | nRounds | lRounds | i16 | i16 | i32 | i64 | i128 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
-  | **sID** | sID | sID | sID | nRounds | lRounds | i32 | i32 | i32 | i64 | i128 | 27p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
-  | **nRounds** | nRounds | nRounds | nRounds | nRounds | lRounds | i64 | i64 | i64 | i64 | i128 | 55p8 | 55p8 | 55p8 | 119p8 | 447p64 | lives | lives | power | s_quaternion | quaternion | octonion | perfect |
-  | **lRounds** | lRounds | lRounds | lRounds | lRounds | lRounds | i128 | i128 | i128 | i128 | i128 | 119p8 | 119p8 | 119p8 | 119p8 | 447p64 | lives | lives | power | quaternion | quaternion | octonion | perfect |
-  | **i8** | i8 | i16 | i32 | i64 | i128 | i8 | i16 | i32 | i64 | i128 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
-  | **i16** | i16 | i16 | i32 | i64 | i128 | i16 | i16 | i32 | i64 | i128 | 27p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
-  | **i32** | i32 | i32 | i32 | i64 | i128 | i32 | i32 | i32 | i64 | i128 | 55p8 | 55p8 | 55p8 | 119p8 | 447p64 | lives | lives | power | s_quaternion | quaternion | octonion | perfect |
-  | **i64** | i64 | i64 | i64 | i64 | i128 | i64 | i64 | i64 | i64 | i128 | 119p8 | 119p8 | 119p8 | 119p8 | 447p64 | power | power | power | quaternion | quaternion | octonion | perfect |
-  | **i128** | i128 | i128 | i128 | i128 | i128 | i128 | i128 | i128 | i128 | i128 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | perfect | perfect | perfect | perfect | perfect | perfect | perfect |
-  | **11p4** | 11p4 | 11p4 | 27p4 | 55p8 | 119p8 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
-  | **27p4** | 27p4 | 27p4 | 27p4 | 55p8 | 119p8 | 27p4 | 27p4 | 55p8 | 119p8 | 447p64 | 27p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
-  | **55p8** | 55p8 | 55p8 | 55p8 | 55p8 | 119p8 | 55p8 | 55p8 | 55p8 | 119p8 | 447p64 | 55p8 | 55p8 | 55p8 | 119p8 | 447p64 | lives | lives | power | s_quaternion | quaternion | octonion | perfect |
-  | **119p8** | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 447p64 | 119p8 | 119p8 | 119p8 | 119p8 | 447p64 | power | power | power | quaternion | quaternion | octonion | perfect |
-  | **447p64** | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | perfect | perfect | perfect | perfect | perfect | perfect | perfect |
-  | **com64** | com64 | com64 | com64 | lives | lives | com64 | com64 | lives | power | perfect | com64 | com64 | lives | power | perfect | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
-  | **lives** | lives | lives | lives | lives | lives | lives | lives | lives | power | perfect | lives | lives | lives | power | perfect | lives | lives | power | s_quaternion | quaternion | octonion | perfect |
-  | **power** | power | power | power | power | power | power | power | power | power | perfect | power | power | power | power | perfect | power | power | power | quaternion | quaternion | octonion | perfect |
-  | **s_quaternion** | s_quaternion | s_quaternion | s_quaternion | s_quaternion | quaternion | s_quaternion | s_quaternion | s_quaternion | quaternion | perfect | s_quaternion | s_quaternion | s_quaternion | quaternion | perfect | s_quaternion | s_quaternion | quaternion | s_quaternion | quaternion | octonion | perfect |
-  | **quaternion** | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion | perfect | quaternion | quaternion | quaternion | quaternion | perfect | quaternion | quaternion | quaternion | quaternion | quaternion | octonion | perfect |
-  | **octonion** | octonion | octonion | octonion | octonion | octonion | octonion | octonion | octonion | octonion | perfect | octonion | octonion | octonion | octonion | perfect | octonion | octonion | octonion | octonion | octonion | octonion | perfect |
-  | **perfect** | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect |
+  | 左 \ 右 | num | pID | sID | nRounds | lRounds | i8 | i16 | i32 |
+  |:--|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
+  | **num** | num | pID | sID | nRounds | lRounds | i8 | i16 | i32 |
+  | **pID** | pID | pID | sID | nRounds | lRounds | i16 | i16 | i32 |
+  | **sID** | sID | sID | sID | nRounds | lRounds | i32 | i32 | i32 |
+  | **nRounds** | nRounds | nRounds | nRounds | nRounds | lRounds | i64 | i64 | i64 |
+  | **lRounds** | lRounds | lRounds | lRounds | lRounds | lRounds | i128 | i128 | i128 |
+  | **i8** | i8 | i16 | i32 | i64 | i128 | i8 | i16 | i32 |
+  | **i16** | i16 | i16 | i32 | i64 | i128 | i16 | i16 | i32 |
+  | **i32** | i32 | i32 | i32 | i64 | i128 | i32 | i32 | i32 |
+  | **i64** | i64 | i64 | i64 | i64 | i128 | i64 | i64 | i64 |
+  | **i128** | i128 | i128 | i128 | i128 | i128 | i128 | i128 | i128 |
+  | **11p4** | 11p4 | 11p4 | 27p4 | 55p8 | 119p8 | 11p4 | 27p4 | 55p8 |
+  | **27p4** | 27p4 | 27p4 | 27p4 | 55p8 | 119p8 | 27p4 | 27p4 | 55p8 |
+  | **55p8** | 55p8 | 55p8 | 55p8 | 55p8 | 119p8 | 55p8 | 55p8 | 55p8 |
+  | **119p8** | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 |
+  | **447p64** | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 |
+  | **com64** | com64 | com64 | com64 | lives | lives | com64 | com64 | lives |
+  | **lives** | lives | lives | lives | lives | lives | lives | lives | lives |
+  | **power** | power | power | power | power | power | power | power | power |
+  | **s_quaternion** | s_quaternion | s_quaternion | s_quaternion | s_quaternion | quaternion | s_quaternion | s_quaternion | s_quaternion |
+  | **quaternion** | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion |
+  | **octonion** | octonion | octonion | octonion | octonion | octonion | octonion | octonion | octonion |
+  | **perfect** | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect |
+
+  | 左 \ 右 | i64 | i128 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 |
+  |:--|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
+  | **num** | i64 | i128 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 |
+  | **pID** | i64 | i128 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 |
+  | **sID** | i64 | i128 | 27p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 |
+  | **nRounds** | i64 | i128 | 55p8 | 55p8 | 55p8 | 119p8 | 447p64 | lives |
+  | **lRounds** | i128 | i128 | 119p8 | 119p8 | 119p8 | 119p8 | 447p64 | lives |
+  | **i8** | i64 | i128 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 |
+  | **i16** | i64 | i128 | 27p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 |
+  | **i32** | i64 | i128 | 55p8 | 55p8 | 55p8 | 119p8 | 447p64 | lives |
+  | **i64** | i64 | i128 | 119p8 | 119p8 | 119p8 | 119p8 | 447p64 | power |
+  | **i128** | i128 | i128 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | perfect |
+  | **11p4** | 119p8 | 447p64 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 |
+  | **27p4** | 119p8 | 447p64 | 27p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 |
+  | **55p8** | 119p8 | 447p64 | 55p8 | 55p8 | 55p8 | 119p8 | 447p64 | lives |
+  | **119p8** | 119p8 | 447p64 | 119p8 | 119p8 | 119p8 | 119p8 | 447p64 | power |
+  | **447p64** | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | perfect |
+  | **com64** | power | perfect | com64 | com64 | lives | power | perfect | com64 |
+  | **lives** | power | perfect | lives | lives | lives | power | perfect | lives |
+  | **power** | power | perfect | power | power | power | power | perfect | power |
+  | **s_quaternion** | quaternion | perfect | s_quaternion | s_quaternion | s_quaternion | quaternion | perfect | s_quaternion |
+  | **quaternion** | quaternion | perfect | quaternion | quaternion | quaternion | quaternion | perfect | quaternion |
+  | **octonion** | octonion | perfect | octonion | octonion | octonion | octonion | perfect | octonion |
+  | **perfect** | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect |
+
+  | 左 \ 右 | lives | power | s_quaternion | quaternion | octonion | perfect |
+  |:--|:--:|:--:|:--:|:--:|:--:|:--:|
+  | **num** | lives | power | s_quaternion | quaternion | octonion | perfect |
+  | **pID** | lives | power | s_quaternion | quaternion | octonion | perfect |
+  | **sID** | lives | power | s_quaternion | quaternion | octonion | perfect |
+  | **nRounds** | lives | power | s_quaternion | quaternion | octonion | perfect |
+  | **lRounds** | lives | power | quaternion | quaternion | octonion | perfect |
+  | **i8** | lives | power | s_quaternion | quaternion | octonion | perfect |
+  | **i16** | lives | power | s_quaternion | quaternion | octonion | perfect |
+  | **i32** | lives | power | s_quaternion | quaternion | octonion | perfect |
+  | **i64** | power | power | quaternion | quaternion | octonion | perfect |
+  | **i128** | perfect | perfect | perfect | perfect | perfect | perfect |
+  | **11p4** | lives | power | s_quaternion | quaternion | octonion | perfect |
+  | **27p4** | lives | power | s_quaternion | quaternion | octonion | perfect |
+  | **55p8** | lives | power | s_quaternion | quaternion | octonion | perfect |
+  | **119p8** | power | power | quaternion | quaternion | octonion | perfect |
+  | **447p64** | perfect | perfect | perfect | perfect | perfect | perfect |
+  | **com64** | lives | power | s_quaternion | quaternion | octonion | perfect |
+  | **lives** | lives | power | s_quaternion | quaternion | octonion | perfect |
+  | **power** | power | power | quaternion | quaternion | octonion | perfect |
+  | **s_quaternion** | s_quaternion | quaternion | s_quaternion | quaternion | octonion | perfect |
+  | **quaternion** | quaternion | quaternion | quaternion | quaternion | octonion | perfect |
+  | **octonion** | octonion | octonion | octonion | octonion | octonion | perfect |
+  | **perfect** | perfect | perfect | perfect | perfect | perfect | perfect |
 
 - 二进制数据类型: ***PV_binary***
   - 占用空间: 视情况而定
@@ -2081,40 +2130,89 @@ $$
 1. 常用变量优化(16B)字段类型:
    - 编号(1B)、组别(1B): PV_pID
    - 召唤物编号(2B)、上回合技能(2B)、上上回合技能(2B): PV_sID
-   - 回合数(4B): PV_nRounds(相对偏移, 取值恒在$[0,255]$)
+   - 回合数(4B): PV_nRounds(相对偏移, 取值恒在$[0,255]$; 一人信息只保留最近256回合(含当回合), 更早的视为不存在, 即0.0.8「不保存256回合及之前的玩家信息」)
    - 无敌回合数(包括当回合)(4B): PV_nRounds(处于无敌状态当且仅当$>0$, 上限$2^{32}-1$)
 
-类型提升表(行=左操作数, 列=右操作数; 类型名省略前缀 PV_; 行列均按类型编号升序, num 编号为0, 每向右或向下一格编号+1):
+类型提升表(行=左操作数, 列=右操作数; 类型名省略前缀 PV_; 行列均按类型编号升序, num 编号为0, 每向右或向下一格编号+1; 因表过宽, 按列分为三部分, 每部分行与行标签相同):
 
-| 左 \ 右 | num | pID | sID | nRounds | lRounds | i8 | i16 | i32 | i64 | i128 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
-|:--|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
-| **num** | num | pID | sID | nRounds | lRounds | i8 | i16 | i32 | i64 | i128 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
-| **pID** | pID | pID | sID | nRounds | lRounds | i16 | i16 | i32 | i64 | i128 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
-| **sID** | sID | sID | sID | nRounds | lRounds | i32 | i32 | i32 | i64 | i128 | 27p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
-| **nRounds** | nRounds | nRounds | nRounds | nRounds | lRounds | i64 | i64 | i64 | i64 | i128 | 55p8 | 55p8 | 55p8 | 119p8 | 447p64 | lives | lives | power | s_quaternion | quaternion | octonion | perfect |
-| **lRounds** | lRounds | lRounds | lRounds | lRounds | lRounds | i128 | i128 | i128 | i128 | i128 | 119p8 | 119p8 | 119p8 | 119p8 | 447p64 | lives | lives | power | quaternion | quaternion | octonion | perfect |
-| **i8** | i8 | i16 | i32 | i64 | i128 | i8 | i16 | i32 | i64 | i128 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
-| **i16** | i16 | i16 | i32 | i64 | i128 | i16 | i16 | i32 | i64 | i128 | 27p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
-| **i32** | i32 | i32 | i32 | i64 | i128 | i32 | i32 | i32 | i64 | i128 | 55p8 | 55p8 | 55p8 | 119p8 | 447p64 | lives | lives | power | s_quaternion | quaternion | octonion | perfect |
-| **i64** | i64 | i64 | i64 | i64 | i128 | i64 | i64 | i64 | i64 | i128 | 119p8 | 119p8 | 119p8 | 119p8 | 447p64 | power | power | power | quaternion | quaternion | octonion | perfect |
-| **i128** | i128 | i128 | i128 | i128 | i128 | i128 | i128 | i128 | i128 | i128 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | perfect | perfect | perfect | perfect | perfect | perfect | perfect |
-| **11p4** | 11p4 | 11p4 | 27p4 | 55p8 | 119p8 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
-| **27p4** | 27p4 | 27p4 | 27p4 | 55p8 | 119p8 | 27p4 | 27p4 | 55p8 | 119p8 | 447p64 | 27p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
-| **55p8** | 55p8 | 55p8 | 55p8 | 55p8 | 119p8 | 55p8 | 55p8 | 55p8 | 119p8 | 447p64 | 55p8 | 55p8 | 55p8 | 119p8 | 447p64 | lives | lives | power | s_quaternion | quaternion | octonion | perfect |
-| **119p8** | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 447p64 | 119p8 | 119p8 | 119p8 | 119p8 | 447p64 | power | power | power | quaternion | quaternion | octonion | perfect |
-| **447p64** | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | perfect | perfect | perfect | perfect | perfect | perfect | perfect |
-| **com64** | com64 | com64 | com64 | lives | lives | com64 | com64 | lives | power | perfect | com64 | com64 | lives | power | perfect | com64 | lives | power | s_quaternion | quaternion | octonion | perfect |
-| **lives** | lives | lives | lives | lives | lives | lives | lives | lives | power | perfect | lives | lives | lives | power | perfect | lives | lives | power | s_quaternion | quaternion | octonion | perfect |
-| **power** | power | power | power | power | power | power | power | power | power | perfect | power | power | power | power | perfect | power | power | power | quaternion | quaternion | octonion | perfect |
-| **s_quaternion** | s_quaternion | s_quaternion | s_quaternion | s_quaternion | quaternion | s_quaternion | s_quaternion | s_quaternion | quaternion | perfect | s_quaternion | s_quaternion | s_quaternion | quaternion | perfect | s_quaternion | s_quaternion | quaternion | s_quaternion | quaternion | octonion | perfect |
-| **quaternion** | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion | perfect | quaternion | quaternion | quaternion | quaternion | perfect | quaternion | quaternion | quaternion | quaternion | quaternion | octonion | perfect |
-| **octonion** | octonion | octonion | octonion | octonion | octonion | octonion | octonion | octonion | octonion | perfect | octonion | octonion | octonion | octonion | perfect | octonion | octonion | octonion | octonion | octonion | octonion | perfect |
-| **perfect** | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect |
+| 左 \ 右 | num | pID | sID | nRounds | lRounds | i8 | i16 | i32 |
+|:--|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
+| **num** | num | pID | sID | nRounds | lRounds | i8 | i16 | i32 |
+| **pID** | pID | pID | sID | nRounds | lRounds | i16 | i16 | i32 |
+| **sID** | sID | sID | sID | nRounds | lRounds | i32 | i32 | i32 |
+| **nRounds** | nRounds | nRounds | nRounds | nRounds | lRounds | i64 | i64 | i64 |
+| **lRounds** | lRounds | lRounds | lRounds | lRounds | lRounds | i128 | i128 | i128 |
+| **i8** | i8 | i16 | i32 | i64 | i128 | i8 | i16 | i32 |
+| **i16** | i16 | i16 | i32 | i64 | i128 | i16 | i16 | i32 |
+| **i32** | i32 | i32 | i32 | i64 | i128 | i32 | i32 | i32 |
+| **i64** | i64 | i64 | i64 | i64 | i128 | i64 | i64 | i64 |
+| **i128** | i128 | i128 | i128 | i128 | i128 | i128 | i128 | i128 |
+| **11p4** | 11p4 | 11p4 | 27p4 | 55p8 | 119p8 | 11p4 | 27p4 | 55p8 |
+| **27p4** | 27p4 | 27p4 | 27p4 | 55p8 | 119p8 | 27p4 | 27p4 | 55p8 |
+| **55p8** | 55p8 | 55p8 | 55p8 | 55p8 | 119p8 | 55p8 | 55p8 | 55p8 |
+| **119p8** | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 |
+| **447p64** | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 |
+| **com64** | com64 | com64 | com64 | lives | lives | com64 | com64 | lives |
+| **lives** | lives | lives | lives | lives | lives | lives | lives | lives |
+| **power** | power | power | power | power | power | power | power | power |
+| **s_quaternion** | s_quaternion | s_quaternion | s_quaternion | s_quaternion | quaternion | s_quaternion | s_quaternion | s_quaternion |
+| **quaternion** | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion | quaternion |
+| **octonion** | octonion | octonion | octonion | octonion | octonion | octonion | octonion | octonion |
+| **perfect** | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect |
+
+| 左 \ 右 | i64 | i128 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 |
+|:--|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
+| **num** | i64 | i128 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 |
+| **pID** | i64 | i128 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 |
+| **sID** | i64 | i128 | 27p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 |
+| **nRounds** | i64 | i128 | 55p8 | 55p8 | 55p8 | 119p8 | 447p64 | lives |
+| **lRounds** | i128 | i128 | 119p8 | 119p8 | 119p8 | 119p8 | 447p64 | lives |
+| **i8** | i64 | i128 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 |
+| **i16** | i64 | i128 | 27p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 |
+| **i32** | i64 | i128 | 55p8 | 55p8 | 55p8 | 119p8 | 447p64 | lives |
+| **i64** | i64 | i128 | 119p8 | 119p8 | 119p8 | 119p8 | 447p64 | power |
+| **i128** | i128 | i128 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | perfect |
+| **11p4** | 119p8 | 447p64 | 11p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 |
+| **27p4** | 119p8 | 447p64 | 27p4 | 27p4 | 55p8 | 119p8 | 447p64 | com64 |
+| **55p8** | 119p8 | 447p64 | 55p8 | 55p8 | 55p8 | 119p8 | 447p64 | lives |
+| **119p8** | 119p8 | 447p64 | 119p8 | 119p8 | 119p8 | 119p8 | 447p64 | power |
+| **447p64** | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | perfect |
+| **com64** | power | perfect | com64 | com64 | lives | power | perfect | com64 |
+| **lives** | power | perfect | lives | lives | lives | power | perfect | lives |
+| **power** | power | perfect | power | power | power | power | perfect | power |
+| **s_quaternion** | quaternion | perfect | s_quaternion | s_quaternion | s_quaternion | quaternion | perfect | s_quaternion |
+| **quaternion** | quaternion | perfect | quaternion | quaternion | quaternion | quaternion | perfect | quaternion |
+| **octonion** | octonion | perfect | octonion | octonion | octonion | octonion | perfect | octonion |
+| **perfect** | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect |
+
+| 左 \ 右 | lives | power | s_quaternion | quaternion | octonion | perfect |
+|:--|:--:|:--:|:--:|:--:|:--:|:--:|
+| **num** | lives | power | s_quaternion | quaternion | octonion | perfect |
+| **pID** | lives | power | s_quaternion | quaternion | octonion | perfect |
+| **sID** | lives | power | s_quaternion | quaternion | octonion | perfect |
+| **nRounds** | lives | power | s_quaternion | quaternion | octonion | perfect |
+| **lRounds** | lives | power | quaternion | quaternion | octonion | perfect |
+| **i8** | lives | power | s_quaternion | quaternion | octonion | perfect |
+| **i16** | lives | power | s_quaternion | quaternion | octonion | perfect |
+| **i32** | lives | power | s_quaternion | quaternion | octonion | perfect |
+| **i64** | power | power | quaternion | quaternion | octonion | perfect |
+| **i128** | perfect | perfect | perfect | perfect | perfect | perfect |
+| **11p4** | lives | power | s_quaternion | quaternion | octonion | perfect |
+| **27p4** | lives | power | s_quaternion | quaternion | octonion | perfect |
+| **55p8** | lives | power | s_quaternion | quaternion | octonion | perfect |
+| **119p8** | power | power | quaternion | quaternion | octonion | perfect |
+| **447p64** | perfect | perfect | perfect | perfect | perfect | perfect |
+| **com64** | lives | power | s_quaternion | quaternion | octonion | perfect |
+| **lives** | lives | power | s_quaternion | quaternion | octonion | perfect |
+| **power** | power | power | quaternion | quaternion | octonion | perfect |
+| **s_quaternion** | s_quaternion | quaternion | s_quaternion | quaternion | octonion | perfect |
+| **quaternion** | quaternion | quaternion | quaternion | quaternion | octonion | perfect |
+| **octonion** | octonion | octonion | octonion | octonion | octonion | perfect |
+| **perfect** | perfect | perfect | perfect | perfect | perfect | perfect |
 
 ---
 
 可查询范围与PPS:
-1. 每位玩家的一人信息只保留最近256回合(含当回合), 更早的视为不存在(即0.0.8「不保存256回合及之前的玩家信息」)。
 1. 每份PPS(2KiB)的前16B(偏移0~15)固定记录PPS持有者对其对象累计造成的伤害总量, 类型PV_lives(16B), 初始为0; 每次「记功」判定持有者对其对象造成伤害时, 将该次伤害值累加计入(累加超限按超限规则清零); 该字段由规则维护, 不属于技能写入的内容; 该份PPS被整份清空时随之一并清零。
 1. 可查询范围 = 所有玩家最近256回合的一人信息与PPS + 本回合全部玩家已公开的「使用技能」记录。
 1. 技能使用条件可读所有玩家最近256回合的一人信息与PPS。

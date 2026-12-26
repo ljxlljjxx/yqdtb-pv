@@ -3,6 +3,11 @@
 
 #include "pvc_PV_55p8.h"
 #include "pvc_PV_119p8.h"
+#include "pvc_PV_i8.h"
+#include "pvc_PV_i16.h"
+#include "pvc_PV_i32.h"
+#include "pvc_PV_i64.h"
+#include "pvc_PV_i128.h"
 
 #define MAX_DERIVED 22
 

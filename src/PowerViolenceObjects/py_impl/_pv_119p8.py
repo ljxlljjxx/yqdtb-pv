@@ -32,16 +32,16 @@ class PV_119p8(PV_num):
                 raise NotImplementedError
             elif tp == PVI_LRS:  # pragma: no cover
                 raise NotImplementedError
-            elif tp == PVI_I8:  # pragma: no cover
-                raise NotImplementedError
-            elif tp == PVI_I16:  # pragma: no cover
-                raise NotImplementedError
-            elif tp == PVI_I32:  # pragma: no cover
-                raise NotImplementedError
-            elif tp == PVI_I64:  # pragma: no cover
-                raise NotImplementedError
-            elif tp == PVI_I128:  # pragma: no cover
-                raise NotImplementedError
+            elif tp == PVI_I8:
+                self._value = value._value * 256
+            elif tp == PVI_I16:
+                self._value = value._value * 256
+            elif tp == PVI_I32:
+                self._value = value._value * 256
+            elif tp == PVI_I64:
+                self._value = value._value * 256
+            elif tp == PVI_I128:
+                self._value = value._value * 256
             elif tp == PVF_11P:  # pragma: no cover
                 raise NotImplementedError
             elif tp == PVF_27P:  # pragma: no cover
