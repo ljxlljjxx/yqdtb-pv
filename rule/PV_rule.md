@@ -22,7 +22,7 @@ Date of rule writing: Dec. 20, 2026
 </div></font>
 
 <font size="3"><div style="text-align: right;">  
-文件大小: 135 KB
+文件大小: 139 KB
 
 </div></font>
 
@@ -726,7 +726,30 @@ Date of rule writing: Dec. 20, 2026
   > |  |  |  
   > | --- | --- |  
   > component、abs、Re、Im返回值类型位参数的实数部分的数据类型。+, -, *, /, &, |, ^, <<, >>返回的类型为原类型。$\leq$, $\geq$, $\not<$, $\not>$, $\not\leq$, $\not\geq$, =, $\not=$ 返回的类型为布尔类型。  
-  > 不同的数据类型之间的计算, 会先转换为相同的更大类型, 再进行。
+  > 不同的数据类型之间的计算, 会先转换为相同的更大类型, 再进行。具体见下表。
+
+  类型提升表(行=左操作数, 列=右操作数; 类型名省略前缀 PV_):
+
+  | 左 \ 右 | num | pID | sID | nRounds | lRounds | 11p4 | 27p4 | 55p8 | 119p8 | power | lives | com64 | quaternion | s_quaternion | octonion | 447p64 | perfect |
+  |:--|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
+  | **num** | num | pID | sID | nRounds | lRounds | 11p4 | 27p4 | 55p8 | 119p8 | power | lives | com64 | quaternion | s_quaternion | octonion | 447p64 | perfect |
+  | **pID** | pID | pID | sID | nRounds | lRounds | 11p4 | 27p4 | 55p8 | 119p8 | power | lives | com64 | quaternion | s_quaternion | octonion | 447p64 | perfect |
+  | **sID** | sID | sID | sID | nRounds | lRounds | 27p4 | 27p4 | 55p8 | 119p8 | power | lives | com64 | quaternion | s_quaternion | octonion | 447p64 | perfect |
+  | **nRounds** | nRounds | nRounds | nRounds | nRounds | lRounds | 55p8 | 55p8 | 55p8 | 119p8 | lives | lives | com64 | quaternion | s_quaternion | octonion | 447p64 | perfect |
+  | **lRounds** | lRounds | lRounds | lRounds | lRounds | lRounds | 119p8 | 119p8 | 119p8 | 119p8 | lives | lives | com64 | s_quaternion | s_quaternion | octonion | 447p64 | perfect |
+  | **11p4** | 11p4 | 11p4 | 27p4 | 55p8 | 119p8 | 11p4 | 27p4 | 55p8 | 119p8 | power | lives | com64 | quaternion | s_quaternion | octonion | 447p64 | perfect |
+  | **27p4** | 27p4 | 27p4 | 27p4 | 55p8 | 119p8 | 11p4 | 27p4 | 55p8 | 119p8 | power | lives | com64 | quaternion | s_quaternion | octonion | 447p64 | perfect |
+  | **55p8** | 55p8 | 55p8 | 55p8 | 55p8 | 119p8 | 11p4 | 27p4 | 55p8 | 119p8 | lives | lives | com64 | quaternion | s_quaternion | octonion | 447p64 | perfect |
+  | **119p8** | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | 119p8 | com64 | com64 | com64 | s_quaternion | s_quaternion | octonion | 447p64 | perfect |
+  | **power** | power | power | power | lives | lives | power | power | lives | com64 | power | lives | com64 | quaternion | s_quaternion | octonion | perfect | perfect |
+  | **lives** | lives | lives | lives | lives | lives | lives | lives | lives | com64 | lives | lives | com64 | quaternion | s_quaternion | octonion | perfect | perfect |
+  | **com64** | com64 | com64 | com64 | com64 | com64 | com64 | com64 | com64 | com64 | com64 | com64 | com64 | s_quaternion | s_quaternion | octonion | perfect | perfect |
+  | **quaternion** | quaternion | quaternion | quaternion | quaternion | s_quaternion | quaternion | quaternion | quaternion | s_quaternion | quaternion | quaternion | s_quaternion | quaternion | s_quaternion | octonion | perfect | perfect |
+  | **s_quaternion** | s_quaternion | s_quaternion | s_quaternion | s_quaternion | s_quaternion | s_quaternion | s_quaternion | s_quaternion | s_quaternion | s_quaternion | s_quaternion | s_quaternion | s_quaternion | s_quaternion | octonion | perfect | perfect |
+  | **octonion** | octonion | octonion | octonion | octonion | octonion | octonion | octonion | octonion | octonion | octonion | octonion | octonion | octonion | octonion | octonion | perfect | perfect |
+  | **447p64** | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | 447p64 | perfect | perfect | perfect | perfect | perfect | perfect | 447p64 | perfect |
+  | **perfect** | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect | perfect |
+
 - 二进制数据类型: ***PV_binary***
   - 占用空间: 视情况而定
 - 复合类型: ***PV_struct***
@@ -2035,6 +2058,7 @@ $$
    - PV_i32: 4B, $[-2^{31},2^{31})$
    - PV_i64: 8B, $[-2^{63},2^{63})$
    - PV_i128: 16B, $[-2^{127},2^{127})$
+1. 数值类型提升: 不同类型参与同一计算时, 先按提升表提升为同一类型再计算; 提升表见正文「打腿版数据类型」。
 1. 常用变量优化(16B)字段类型:
    - 编号(1B)、组别(1B): PV_pID
    - 召唤物编号(2B)、上回合技能(2B)、上上回合技能(2B): PV_sID
