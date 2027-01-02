@@ -32,7 +32,6 @@ typedef struct {
 #define PVC_256 PVC_C_256
 #define PVH_SRT PVC_H_SRT
 #define PVH_NOR PVC_H_NOR
-#define PVO_NOR PVC_O_NOR
 #define PVO_PFT PVC_O_PFT
 
 #define PVC_POW PVC_C_POW

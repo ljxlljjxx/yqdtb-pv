@@ -9,7 +9,7 @@
 #include "pvc_PV_i64.h"
 #include "pvc_PV_i128.h"
 
-#define MAX_DERIVED 22
+#define MAX_DERIVED 21
 
 #define PVC_O_NUM 0
 #define PVC_I_PID 1
@@ -31,8 +31,7 @@
 #define PVC_C_256 17
 #define PVC_H_SRT 18
 #define PVC_H_NOR 19
-#define PVC_O_NOR 20
-#define PVC_O_PFT 21
+#define PVC_O_PFT 20 /* perfect: quaternion structure (4 x PV_447p64) */
 
 #define PVC_C_POW PVC_C_256
 #define PVC_C_LVS PVC_C_128

@@ -145,15 +145,15 @@ def make_cases(impl):
 
 
         def test_typetype_type_symmetry(self):
-            for i in range(22):
-                for j in range(22):
+            for i in range(21):
+                for j in range(21):
                     self.assertEqual(typetype_type(i, j), typetype_type(j, i))
 
         def test_signed_integer_types(self):
             self.assertEqual(typestr_int('PV_i8'), 5)
             self.assertEqual(typestr_int('PV_i128'), 9)
             self.assertEqual(typeint_str(5), 'PV_i8')
-            self.assertEqual(typeint_str(21), 'PV_perfect')
+            self.assertEqual(typeint_str(20), 'PV_perfect')
             self.assertEqual(typestr_int('PV_447p64'), 14)
             self.assertEqual(typestr_int('PV_com64'), 15)
             self.assertEqual(typetype_type(typestr_int('PV_i8'), typestr_int('PV_pID')), typestr_int('PV_i16'))

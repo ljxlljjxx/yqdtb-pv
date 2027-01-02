@@ -4,7 +4,7 @@ from ._pv_num import (
     PVO_NUM, PVI_PID, PVI_SID, PVI_NRS, PVI_LRS,
     PVI_I8, PVI_I16, PVI_I32, PVI_I64, PVI_I128,
     PVF_11P, PVF_27P, PVF_55P, PVF_119, PVF_447,
-    PVC_64C, PVC_128, PVC_256, PVH_SRT, PVH_NOR, PVO_NOR, PVO_PFT,
+    PVC_64C, PVC_128, PVC_256, PVH_SRT, PVH_NOR, PVO_PFT,
 )
 
 class PV_i16(PV_num):
@@ -65,8 +65,6 @@ class PV_i16(PV_num):
             elif tp == PVH_SRT:  # pragma: no cover
                 raise NotImplementedError
             elif tp == PVH_NOR:  # pragma: no cover
-                raise NotImplementedError
-            elif tp == PVO_NOR:  # pragma: no cover
                 raise NotImplementedError
             elif tp == PVO_PFT:  # pragma: no cover
                 raise NotImplementedError

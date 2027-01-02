@@ -19,7 +19,6 @@ PowerViolenceObjects:
 |   |_ PV_power
 |   |_ PV_s_quaternion
 |   |_ PV_quaternion
-|   |_ PV_octonion
 |   |_ PV_447p64
 |   |_ PV_perfect
 |
