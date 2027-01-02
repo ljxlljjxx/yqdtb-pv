@@ -7,15 +7,15 @@ Rules for the Power Violence Edition
 <img src="tools/Icon.png"></center>
 
 <font size="5"><div style="text-align: right;">
-规则版本: 0.0.22<br>
-Rule version: 0.0.22<br>
+规则版本: 0.0.23<br>
+Rule version: 0.0.23<br>
 <br>
-规则撰写日期: 2026年12月20日<br>
-Date of rule writing: Dec. 20, 2026<br>
+规则撰写日期: 2026年12月27日<br>
+Date of rule writing: Dec. 27, 2026<br>
 </div></font>
 
 <font size="3"><div style="text-align: right;">
-文件大小: 152 KB
+文件大小: 177 KB
 </div></font>
 
 <div style="page-break-after: always;"></div>
@@ -70,6 +70,7 @@ Date of rule writing: Dec. 20, 2026<br>
    21. 元气打腿版 0.0.20 更新公告  Power Violence Edition 0.0.20 annoucement
    22. 元气打腿版 0.0.21 更新公告  Power Violence Edition 0.0.21 annoucement
    23. 元气打腿版 0.0.22 更新公告  Power Violence Edition 0.0.22 annoucement
+   24. 元气打腿版 0.0.23 更新公告  Power Violence Edition 0.0.23 annoucement
 5. 关于本规则的意见和建议 Comment section
 
 <div style="page-break-after: always;"></div>
