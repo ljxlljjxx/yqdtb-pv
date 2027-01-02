@@ -1,7 +1,7 @@
 import setuptools
 import sys
 
-version = "3.1.355"
+version = "3.1.356"
 DEBUG = False
 
 if DEBUG:
